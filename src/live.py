@@ -15,6 +15,7 @@ obsłużonej kolejce z budżetem 100,0 mln i cenami z dnia decyzji.
 
 Użycie:  python src/live.py            # normalny przebieg
          python src/live.py --dry-run  # wymuś decyzję, niczego nie zapisuj
+         python src/live.py --force    # zapisz decyzję teraz (np. gdy zaplanowane uruchomienie się nie odbyło)
 """
 import datetime as dt
 import gzip
@@ -194,7 +195,7 @@ def settle(boot, hist, results_path):
     return done, new
 
 
-def main(dry=False):
+def main(dry=False, force=False):
     now = dt.datetime.now(dt.timezone.utc)
     DEC.mkdir(parents=True, exist_ok=True)
     SNAP.mkdir(parents=True, exist_ok=True)
@@ -215,7 +216,7 @@ def main(dry=False):
               f"następne uruchomienie {next_run(now):%Y-%m-%d %H:%M} UTC")
         if exists and not dry:
             print("Decyzja dla tej kolejki jest już zapisana.")
-        elif not (due or dry):
+        elif not (due or dry or force):
             print("Za wcześnie na decyzję – zostanie podjęta przy ostatnim uruchomieniu przed terminem.")
         else:
             ensure_history()
@@ -256,4 +257,4 @@ def main(dry=False):
 
 
 if __name__ == "__main__":
-    main(dry="--dry-run" in sys.argv)
+    main(dry="--dry-run" in sys.argv, force="--force" in sys.argv)
