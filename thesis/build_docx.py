@@ -206,6 +206,14 @@ def make_reference(path):
     custom("Tytul pracy", 16, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, spacing=1.5)
     custom("Spis", 14, bold=True, after=12)
     custom("Bibliografia wpis", 12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, spacing=1, after=6)
+    # język sprawdzania pisowni: polski (domyślny szablon pandoca ma angielski)
+    root = d.styles.element
+    rpr_def = root.find(qn("w:docDefaults")).find(qn("w:rPrDefault")).find(qn("w:rPr"))
+    if rpr_def.find(qn("w:lang")) is None:
+        rpr_def.append(OxmlElement("w:lang"))
+    for lang in root.iter(qn("w:lang")):
+        for att in ("w:val", "w:eastAsia", "w:bidi"):
+            lang.set(qn(att), "pl-PL")
     bw = st["Bibliografia wpis"].paragraph_format
     bw.left_indent, bw.first_line_indent = Cm(1), Cm(-1)
     d.save(path)
